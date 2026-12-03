@@ -1,0 +1,12 @@
+{
+  "id": "antigravity-peer",
+  "name": "Antigravity 連動客端伺服器",
+  "version": "1.0.0",
+  "entry_command": ["node", "server.js"],
+  "port": 8770,
+  "health_url": "http://127.0.0.1:8770/api/health",
+  "enable_tunnel": false,
+  "token_file": ".env",
+  "token_key": "PEER_TOKEN",
+  "description": "接收另一台電腦 Antigravity 指令並回傳執行成果（VPN 內網模式 + ServerHub 嚴格驗證）"
+}

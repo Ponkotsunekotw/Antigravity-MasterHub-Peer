@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Antigravity-Peer · 連動客端驗證面板</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #0b0f17;
+      --surface: #121824;
+      --elevated: #1a2232;
+      --border: #243045;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --ok: #10b981;
+      --err: #ef4444;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100dvh;
+      padding: 24px 16px;
+    }
+    .wrap { max-width: 920px; margin: 0 auto; display: flex; flex-direction: column; gap: 18px; }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .row { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+    .badge { padding: 4px 10px; border-radius: 999px; font-size: 12px; font-weight: 600; background: rgba(16,185,129,.15); color: var(--ok); }
+    .btn {
+      padding: 8px 14px; border-radius: 8px; border: none; font-weight: 600; font-size: 13px; cursor: pointer;
+      background: var(--accent); color: #082f49;
+    }
+    .btn-sec { background: var(--elevated); color: var(--text); border: 1px solid var(--border); }
+    input {
+      background: var(--bg); border: 1px solid var(--border); color: var(--text);
+      padding: 10px 12px; border-radius: 8px; font-size: 13px; width: 100%;
+    }
+    pre {
+      background: #070a10; border: 1px solid var(--border); border-radius: 8px; padding: 12px;
+      font-family: Consolas, monospace; font-size: 12px; overflow-x: auto; white-space: pre-wrap; max-height: 360px;
+    }
+    .task-item {
+      background: var(--elevated); border-radius: 8px; padding: 12px; font-size: 13px;
+      display: flex; flex-direction: column; gap: 6px;
+    }
+    .err-box {
+      font-size: 13px; color: #fca5a5; background: rgba(239,68,68,.15);
+      border: 1px solid rgba(239,68,68,.35); padding: 8px 12px; border-radius: 8px;
+    }
+    dialog {
+      margin: auto; border: 1px solid var(--border); border-radius: 14px;
+      background: var(--surface); color: var(--text); padding: 24px; width: min(400px, 92vw);
+    }
+    dialog::backdrop { background: rgba(7,10,16,.85); backdrop-filter: blur(8px); }
+  </style>
+</head>
+<body>
+  <dialog id="auth-dialog">
+    <form id="auth-form" style="display:flex; flex-direction:column; gap:12px;">
+      <h2>Antigravity-Peer 嚴格驗證</h2>
+      <p style="font-size:13px; color:var(--muted);">請輸入手動設定的驗證密碼（預設於 .env 的 PEER_WEB_PASSWORD）。連續錯誤 3 次將永久封鎖 IP，僅限本機 ServerHub 解鎖。</p>
+      <input id="token-input" type="password" autocomplete="current-password" placeholder="輸入驗證密碼..." required />
+      <div id="auth-err" class="err-box" hidden></div>
+      <button type="submit" class="btn">驗證登入</button>
+    </form>
+  </dialog>
+
+  <main class="wrap">
+    <section class="card">
+      <div class="row">
+        <div>
+          <h1 style="font-size:19px;">Antigravity-Peer 連動客端</h1>
+          <div id="net-info" style="font-size:13px; color:var(--muted); margin-top:4px;">VPN 內網模式 · 載入中...</div>
+        </div>
+        <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
+          <span class="badge">ServerHub 嚴格驗證</span>
+          <a href="/api/pairing-file" class="btn" style="text-decoration:none;">⬇ 下載配對資料檔</a>
+          <button type="button" id="btn-logout" class="btn btn-sec">登出</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="row">
+        <h2 style="font-size:15px;">本機負責專案與運行中服務</h2>
+        <button type="button" id="btn-refresh" class="btn btn-sec">↻ 重新整理</button>
+      </div>
+      <div id="projects-list" style="display:flex; flex-direction:column; gap:8px;"></div>
+    </section>
+
+    <section class="card">
+      <div class="row">
+        <h2 style="font-size:15px;">近期遠端指令執行紀錄</h2>
+      </div>
+      <div id="tasks-list" style="display:flex; flex-direction:column; gap:8px;"></div>
+    </section>
+
+    <section class="card">
+      <h2 style="font-size:15px;">主機端呼叫協議對照表 (PROTOCOL.md)</h2>
+      <pre id="protocol-box">載入中...</pre>
+    </section>
+  </main>
+
+  <script src="app.js"></script>
+</body>
+</html>
